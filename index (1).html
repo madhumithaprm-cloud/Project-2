@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>U.S. Chronic Disease Indicators | IE6600 Project 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #f5f2ee;
+      --surface: #ffffff;
+      --accent: #b94040;
+      --accent2: #2c4a6e;
+      --text: #1a1a1a;
+      --muted: #6b6560;
+      --border: #ddd8d0;
+      --tag-bg: #eae5df;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--accent2);
+      color: #fff;
+      padding: 72px 40px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: 20%;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: rgba(185,64,64,0.2);
+    }
+    .hero-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      line-height: 1.15;
+      margin-bottom: 20px;
+      font-weight: 400;
+    }
+    .hero h1 span { color: #e8a0a0; }
+    .hero-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.7);
+      max-width: 560px;
+      margin-bottom: 32px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .meta-tag {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      letter-spacing: 0.5px;
+    }
+
+    /* NAV BAR */
+    .toc-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      overflow-x: auto;
+    }
+    .toc-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+    }
+    .toc-bar a {
+      display: block;
+      padding: 14px 16px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .toc-bar a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* MAIN */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 40px 100px;
+    }
+
+    /* SECTION HEADINGS */
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    h2.section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.9rem;
+      font-weight: 400;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+    section { margin-bottom: 72px; }
+
+    /* SUMMARY CARDS */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .summary-card .num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.8rem;
+      color: var(--accent2);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .summary-card .desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* PROSE */
+    .prose {
+      font-size: 15px;
+      color: #333;
+      max-width: 720px;
+      margin-bottom: 16px;
+    }
+
+    /* TABLE */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 16px;
+    }
+    .data-table th {
+      background: var(--accent2);
+      color: #fff;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+    .data-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: #333;
+    }
+    .data-table tr:nth-child(even) td { background: #faf8f5; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* FIGURE CARDS */
+    .figure-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 40px;
+      transition: box-shadow 0.2s;
+    }
+    .figure-card:hover {
+      box-shadow: 0 6px 28px rgba(0,0,0,0.08);
+    }
+    .figure-header {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .fig-num {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .fig-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+    .figure-img {
+      width: 100%;
+      display: block;
+      background: #faf8f5;
+      padding: 20px;
+    }
+    .figure-img img {
+      width: 100%;
+      display: block;
+      border-radius: 4px;
+    }
+    .figure-body {
+      padding: 20px 24px 24px;
+    }
+    .figure-body .tag {
+      display: inline-block;
+      background: var(--tag-bg);
+      border-radius: 3px;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .figure-body .explanation {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .figure-body .insight {
+      font-size: 13.5px;
+      color: var(--accent2);
+      border-left: 3px solid var(--accent2);
+      padding-left: 12px;
+      font-style: italic;
+    }
+
+    /* FINDINGS */
+    .finding-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .finding-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 14px 18px;
+      font-size: 14px;
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* LIMITATIONS */
+    .limit-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .limit-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent2);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    /* FOOTER */
+    footer {
+      background: var(--accent2);
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+    footer span { color: rgba(255,255,255,0.9); }
+
+    @media (max-width: 600px) {
+      main { padding: 40px 20px 60px; }
+      .hero { padding: 48px 20px 40px; }
+      .toc-bar { padding: 0 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-label">IE6600 · Computation and Visualization for Analytics · Spring 2026</div>
+    <h1>U.S. Chronic Disease <span>Indicators</span></h1>
+    <p class="hero-sub">Advanced data analysis and visualization using Seaborn on a national public health dataset from data.gov covering 18 chronic disease topics across all 50 states.</p>
+    <div class="meta-row">
+      <span class="meta-tag">Abel Mathews</span>
+      <span class="meta-tag">Rutish Pawar</span>
+      <span class="meta-tag">Madhumitha Pugalenthy Raja</span>
+      <span class="meta-tag">Tanisha Kishan</span>
+      <span class="meta-tag">Northeastern University</span>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY NAV -->
+<nav class="toc-bar">
+  <div class="toc-inner">
+    <a href="#overview">Overview</a>
+    <a href="#cleaning">Cleaning</a>
+    <a href="#eda">Visualizations</a>
+    <a href="#stats">Statistics</a>
+    <a href="#findings">Findings</a>
+    <a href="#limitations">Limitations</a>
+    <a href="#conclusion">Conclusion</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- DATASET OVERVIEW -->
+  <section id="overview">
+    <div class="section-label">Dataset Overview</div>
+    <h2 class="section-title">About the Data</h2>
+    <p class="prose">The source file is U.S._Chronic_Disease_Indicators.csv from data.gov. It includes location identifiers, disease topics, question descriptions, value units, value types, confidence limits, and stratification dimensions such as sex, race or ethnicity, age, and grade.</p>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="num">309K</div>
+        <div class="desc">Raw rows across 34 columns</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">199K</div>
+        <div class="desc">Rows after cleaning, 19 columns</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">83K</div>
+        <div class="desc">Prevalence subset used for most charts</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">18</div>
+        <div class="desc">Chronic disease topics represented</div>
+      </div>
+      <div class="summary-card">
+        <div class="num">2018–22</div>
+        <div class="desc">Years covered in trend analysis</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA CLEANING -->
+  <section id="cleaning">
+    <div class="section-label">Data Cleaning & Preparation</div>
+    <h2 class="section-title">Cleaning Workflow</h2>
+    <p class="prose">The cleaning workflow focused on making the dataset analytically usable while preserving the main structure of the source file. The raw file mixes several measurement definitions including numbers, percentages, means, medians, and rates, so careful filtering was required before comparison.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Cleaning Step</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Drop fully null or irrelevant columns</td><td>Remove fields that add no analytical value</td></tr>
+        <tr><td>Remove duplicate rows</td><td>Prevent repeated observations from inflating summaries</td></tr>
+        <tr><td>Drop rows missing DataValue</td><td>Ensure the main metric exists before analysis</td></tr>
+        <tr><td>Convert numeric columns</td><td>Support valid statistical computation and plotting</td></tr>
+        <tr><td>Standardize string fields</td><td>Avoid duplicate categories caused by formatting differences</td></tr>
+        <tr><td>Remove national aggregate and territory rows</td><td>Keep analysis focused on state-level records</td></tr>
+        <tr><td>Create DataValue_clean with 3×IQR capping</td><td>Reduce the influence of extreme outliers within each topic</td></tr>
+        <tr><td>Filter to crude prevalence percentages</td><td>Improve comparability across topics and subgroups</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- EDA / FIGURES -->
+  <section id="eda">
+    <div class="section-label">Exploratory Data Analysis</div>
+    <h2 class="section-title">Seaborn Visualizations</h2>
+    <p class="prose">All figures below were generated using Seaborn and saved as image files. Each figure is followed by an explanation and a key analytical insight.</p>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 01</span><span class="fig-title">Top 12 Topics by Record Count</span></div>
+      <div class="figure-img"><img src="fig1.png" alt="Top 12 topics by record count"/></div>
+      <div class="figure-body">
+        <span class="tag">Bar Chart</span>
+        <p class="explanation">The chart shows how observations are distributed across disease topics in the prevalence subset. Nutrition, Physical Activity, and Weight Status has the largest record count, followed by Social Determinants of Health, Tobacco, Arthritis, and Immunization.</p>
+        <p class="insight">The dataset is broad but not balanced. Topics with larger representation support stronger cross-year and cross-location summaries, while lower-volume topics should be interpreted more cautiously.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 02</span><span class="fig-title">Crude Prevalence Distribution by Topic</span></div>
+      <div class="figure-img"><img src="fig2.png" alt="Crude prevalence distribution by topic"/></div>
+      <div class="figure-body">
+        <span class="tag">Box Plot</span>
+        <p class="explanation">This box plot compares prevalence distributions across topics. Maternal Health, Cancer, and Oral Health sit high in the distribution, while Diabetes and Asthma remain toward the lower end. Several topics also display broad spreads and outliers.</p>
+        <p class="insight">Variation within a topic matters because it may reflect meaningful differences across states, years, and subgroup definitions that a single average would hide.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 03</span><span class="fig-title">Average Crude Prevalence Trend Over Years</span></div>
+      <div class="figure-img"><img src="fig3.png" alt="Average crude prevalence trend over years"/></div>
+      <div class="figure-body">
+        <span class="tag">Line Chart</span>
+        <p class="explanation">The line chart tracks average prevalence over time for selected topics using overall observations. Cancer stays highest in the selected set, Asthma stays relatively low, Mental Health rises noticeably, and Diabetes shows a modest upward movement by 2022.</p>
+        <p class="insight">Chronic disease indicators do not evolve uniformly. Some topics remain comparatively stable while others move more clearly over time and deserve closer monitoring.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 04</span><span class="fig-title">Sex-Stratified Average Crude Prevalence by Topic</span></div>
+      <div class="figure-img"><img src="fig4.png" alt="Sex-stratified average crude prevalence"/></div>
+      <div class="figure-body">
+        <span class="tag">Grouped Bar Chart</span>
+        <p class="explanation">This grouped bar chart compares female and male average prevalence across selected topics. Cancer and Cardiovascular Disease remain high for both sexes, but the direction and size of the sex gap changes by topic.</p>
+        <p class="insight">Sex differences are topic-specific rather than uniform. Subgroup comparisons should be interpreted within each topic instead of assuming one general pattern across the full dataset.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 05</span><span class="fig-title">Diabetes Crude Prevalence by Race and Ethnicity</span></div>
+      <div class="figure-img"><img src="fig5.png" alt="Diabetes crude prevalence by race and ethnicity"/></div>
+      <div class="figure-body">
+        <span class="tag">Violin Plot</span>
+        <p class="explanation">The violin plot focuses on Diabetes and compares prevalence distributions across race and ethnicity groups. American Indian or Alaska Native, non-Hispanic appears among the highest median groups, while White, non-Hispanic appears lower.</p>
+        <p class="insight">A single overall diabetes average would hide important disparities across population groups, confirming why stratified analysis matters.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 06</span><span class="fig-title">Heatmap of Average Crude Prevalence by Topic and Year</span></div>
+      <div class="figure-img"><img src="fig6.png" alt="Heatmap of average crude prevalence by topic and year"/></div>
+      <div class="figure-body">
+        <span class="tag">Heatmap</span>
+        <p class="explanation">The heatmap condenses many topic-year comparisons into one view. Cancer remains one of the darkest and highest-valued topics, while Asthma and Diabetes remain lighter and lower. Mental Health and Diabetes show visible upward movement over time.</p>
+        <p class="insight">This chart bridges the distribution plots and the line chart by showing both prevalence level and year-to-year movement in one compact visual.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 07</span><span class="fig-title">Top 10 States by Average Diabetes Prevalence</span></div>
+      <div class="figure-img"><img src="fig7.png" alt="Top 10 states by average diabetes prevalence"/></div>
+      <div class="figure-body">
+        <span class="tag">Bar Chart with Error Bars</span>
+        <p class="explanation">This chart ranks states with the highest average diabetes crude prevalence in the overall subgroup. South Carolina and West Virginia are highest, followed by Delaware, Tennessee, Kentucky, Ohio, Oklahoma, Mississippi, Indiana, and New Mexico. Error bars show standard deviation.</p>
+        <p class="insight">The ranking alone does not tell the whole story. The error bars show that some states have more variability than others, so average burden and stability should be read together.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 08</span><span class="fig-title">Correlation Matrix of Numeric Features</span></div>
+      <div class="figure-img"><img src="fig8.png" alt="Correlation matrix of numeric features"/></div>
+      <div class="figure-body">
+        <span class="tag">Heatmap</span>
+        <p class="explanation">The correlation matrix shows very strong positive relationships among DataValue_clean, DataValueAlt, LowConfidenceLimit, and HighConfidenceLimit. This is expected because those fields are closely tied to the core measured value.</p>
+        <p class="insight">The figure is most useful as a consistency check among numeric fields. Encoded categorical variables and year show much weaker linear relationships and should not be overinterpreted as causal factors.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 09</span><span class="fig-title">KDE of Crude Prevalence by Stratification Category</span></div>
+      <div class="figure-img"><img src="fig9.png" alt="KDE of crude prevalence by stratification category"/></div>
+      <div class="figure-body">
+        <span class="tag">KDE Plot</span>
+        <p class="explanation">The density plot compares crude prevalence distributions for Overall, Sex, and Race/Ethnicity records. Race/Ethnicity spans the widest distribution of values, while Sex and Overall are somewhat tighter.</p>
+        <p class="insight">More detailed stratification reveals more variation, confirming that disparity-oriented analysis adds information that broad aggregates miss.</p>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="figure-header"><span class="fig-num">Figure 10</span><span class="fig-title">Facet Grid — Diabetes Prevalence by Sex, Top 8 States</span></div>
+      <div class="figure-img"><img src="fig10.png" alt="Facet grid of diabetes prevalence by sex for top 8 states"/></div>
+      <div class="figure-body">
+        <span class="tag">Facet Grid</span>
+        <p class="explanation">The facet grid shows diabetes prevalence trends by sex for high-prevalence states. It allows direct comparison of male and female patterns within each state over time instead of collapsing everything into one overall average.</p>
+        <p class="insight">The most information-dense figure in the analysis, combining geography, time, and sex in one layout. Subgroup patterns are clearly not geographically uniform.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS TABLE -->
+  <section id="stats">
+    <div class="section-label">Statistical Analysis</div>
+    <h2 class="section-title">Summary Statistics by Topic</h2>
+    <p class="prose">Topic-level descriptive statistics for the crude prevalence subset, sorted by mean prevalence in descending order.</p>
+    <table class="data-table">
+      <thead>
+        <tr><th>Topic</th><th>N</th><th>Mean (%)</th><th>Median (%)</th><th>Std Dev</th><th>Min</th><th>Max</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Maternal Health</td><td>572</td><td>88.08</td><td>89.40</td><td>6.33</td><td>64.00</td><td>100.00</td></tr>
+        <tr><td>Cancer</td><td>1,209</td><td>68.10</td><td>67.50</td><td>12.25</td><td>23.70</td><td>99.30</td></tr>
+        <tr><td>Oral Health</td><td>5,912</td><td>54.44</td><td>57.80</td><td>21.28</td><td>3.60</td><td>98.20</td></tr>
+        <tr><td>Sleep</td><td>3,106</td><td>49.24</td><td>39.60</td><td>21.12</td><td>9.40</td><td>93.50</td></tr>
+        <tr><td>Social Determinants of Health</td><td>8,263</td><td>46.26</td><td>36.00</td><td>35.23</td><td>0.00</td><td>100.00</td></tr>
+        <tr><td>Immunization</td><td>6,483</td><td>45.53</td><td>43.30</td><td>14.94</td><td>12.20</td><td>85.00</td></tr>
+        <tr><td>Cardiovascular Disease</td><td>4,168</td><td>42.39</td><td>35.80</td><td>20.37</td><td>7.20</td><td>95.30</td></tr>
+        <tr><td>Arthritis</td><td>6,595</td><td>32.30</td><td>29.50</td><td>18.63</td><td>0.00</td><td>88.90</td></tr>
+        <tr><td>Disability</td><td>2,188</td><td>30.18</td><td>28.70</td><td>8.88</td><td>6.80</td><td>66.90</td></tr>
+        <tr><td>Nutrition, Physical Activity, and Weight Status</td><td>13,392</td><td>24.35</td><td>22.90</td><td>12.17</td><td>0.00</td><td>73.30</td></tr>
+        <tr><td>Cognitive Health and Caregiving</td><td>2,102</td><td>24.33</td><td>21.40</td><td>13.32</td><td>4.20</td><td>64.00</td></tr>
+        <tr><td>Tobacco</td><td>6,654</td><td>22.06</td><td>16.80</td><td>17.76</td><td>0.00</td><td>81.30</td></tr>
+        <tr><td>Mental Health</td><td>5,148</td><td>18.80</td><td>17.30</td><td>7.62</td><td>0.00</td><td>63.80</td></tr>
+        <tr><td>Chronic Obstructive Pulmonary Disease</td><td>2,825</td><td>18.08</td><td>10.20</td><td>15.40</td><td>0.00</td><td>71.20</td></tr>
+        <tr><td>Health Status</td><td>6,061</td><td>16.78</td><td>15.50</td><td>7.70</td><td>0.00</td><td>55.90</td></tr>
+        <tr><td>Alcohol</td><td>4,088</td><td>16.50</td><td>15.80</td><td>7.66</td><td>0.00</td><td>56.60</td></tr>
+        <tr><td>Diabetes</td><td>2,499</td><td>12.22</td><td>11.40</td><td>5.41</td><td>0.60</td><td>40.40</td></tr>
+        <tr><td>Asthma</td><td>1,792</td><td>11.25</td><td>10.80</td><td>3.58</td><td>0.00</td><td>37.08</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- KEY FINDINGS -->
+  <section id="findings">
+    <div class="section-label">Key Findings</div>
+    <h2 class="section-title">What the Data Shows</h2>
+    <ul class="finding-list">
+      <li>The raw dataset mixes multiple topics, value definitions, years, and subgroup structures, so careful filtering is necessary before any direct comparison.</li>
+      <li>After cleaning and restricting most figures to crude prevalence percentages, the data reveals clear differences in both magnitude and variability across disease topics.</li>
+      <li>Maternal Health, Cancer, and Oral Health appear among the highest-prevalence topics in the filtered subset, while Diabetes and Asthma remain much lower on average.</li>
+      <li>Mental Health shows the clearest upward movement in the selected trend analysis, and Diabetes also rises modestly by 2022.</li>
+      <li>Sex-based differences are present but topic-specific. The strongest visible gap in the selected comparison appears in Mental Health, where female prevalence is clearly higher.</li>
+      <li>Race and ethnicity stratification reveals substantial variation in Diabetes prevalence, confirming that overall averages can hide important disparities across population groups.</li>
+      <li>Among high-diabetes states, the relationship between male and female prevalence differs by state, showing that subgroup patterns are not geographically uniform.</li>
+    </ul>
+  </section>
+
+  <!-- LIMITATIONS -->
+  <section id="limitations">
+    <div class="section-label">Limitations</div>
+    <h2 class="section-title">Data Quality Considerations</h2>
+    <ul class="limit-list">
+      <li>The visualizations identify patterns and associations but do not explain why those differences exist.</li>
+      <li>The raw dataset includes numbers, percentages, means, medians, rates, and confidence-limit structures, so the full file is not uniformly comparable without filtering.</li>
+      <li>The prevalence subset covers 2018 to 2022 only, which restricts the strength of long-run trend interpretation.</li>
+      <li>Encoded categorical variables in the correlation matrix are numerical labels and should be treated only as exploratory signals.</li>
+      <li>Some topics have much smaller record counts than others, which can reduce the stability of descriptive summaries for those categories.</li>
+    </ul>
+  </section>
+
+  <!-- CONCLUSION -->
+  <section id="conclusion">
+    <div class="section-label">Conclusion</div>
+    <h2 class="section-title">Summary</h2>
+    <p class="prose">The U.S. Chronic Disease Indicators dataset proved to be a strong choice for this analysis because it supports comparison across disease topics, time, geography, sex, and race or ethnicity. The most useful insights emerged when the data was stratified and viewed from multiple angles rather than summarized at an overall level.</p>
+    <p class="prose">The findings show substantial variation in chronic disease prevalence across topics and populations, demonstrating how visualization can reveal structure that simple averages would miss.</p>
+  </section>
+
+</main>
+
+<footer>
+  <p>IE6600 Computation and Visualization for Analytics &nbsp;·&nbsp; Spring 2026 &nbsp;·&nbsp; <span>Northeastern University</span></p>
+  <p style="margin-top:6px;">Dataset: U.S. Chronic Disease Indicators via data.gov</p>
+</footer>
+
+</body>
+</html>
